@@ -1,0 +1,117 @@
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">Dashboard</h4>
+    <p class="text-muted mb-0 small">Overview of your library system</p>
+  </div>
+  <button class="btn btn-sm btn-outline-primary" (click)="loadStats()">
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+  </button>
+</div>
+
+<div *ngIf="loading()" class="loading-overlay">
+  <div class="spinner-border text-primary"></div>
+</div>
+
+<ng-container *ngIf="!loading() && stats()">
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-journal-bookmark-fill"></i>
+        </div>
+        <div class="stat-value">{{ stats()!.totalBooks }}</div>
+        <div class="stat-label">Total Books</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-success bg-opacity-10 text-success">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-value">{{ stats()!.activeMembers }}</div>
+        <div class="stat-label">Active Members</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-info bg-opacity-10 text-info">
+          <i class="bi bi-book-fill"></i>
+        </div>
+        <div class="stat-value">{{ stats()!.totalAvailableCopies }}</div>
+        <div class="stat-label">Available Copies</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+          <i class="bi bi-arrow-left-right"></i>
+        </div>
+        <div class="stat-value">{{ stats()!.activeIssues }}</div>
+        <div class="stat-label">Active Issues</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="stat-value text-danger">{{ stats()!.overdueIssues }}</div>
+        <div class="stat-label">Overdue Issues</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+          <i class="bi bi-list-check"></i>
+        </div>
+        <div class="stat-value">{{ stats()!.totalTransactions }}</div>
+        <div class="stat-label">Total Transactions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <h6 class="section-title mb-3">Quick Actions</h6>
+  <div class="row g-3">
+    <div class="col-sm-6 col-md-3">
+      <a routerLink="/books/new" class="text-decoration-none">
+        <div class="quick-action-card border-primary">
+          <i class="bi bi-plus-circle text-primary fs-3 mb-2 d-block"></i>
+          <div class="fw-semibold small">Add Book</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <a routerLink="/members/new" class="text-decoration-none">
+        <div class="quick-action-card border-success">
+          <i class="bi bi-person-plus text-success fs-3 mb-2 d-block"></i>
+          <div class="fw-semibold small">Add Member</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <a routerLink="/transactions/issue" class="text-decoration-none">
+        <div class="quick-action-card border-warning">
+          <i class="bi bi-box-arrow-in-right text-warning fs-3 mb-2 d-block"></i>
+          <div class="fw-semibold small">Issue Book</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <a routerLink="/transactions" class="text-decoration-none">
+        <div class="quick-action-card border-info">
+          <i class="bi bi-table text-info fs-3 mb-2 d-block"></i>
+          <div class="fw-semibold small">View Transactions</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+</ng-container>

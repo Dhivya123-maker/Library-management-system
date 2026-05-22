@@ -1,0 +1,68 @@
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a routerLink="/members" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <div>
+    <h4 class="mb-0 fw-bold">{{ isEdit ? 'Edit Member' : 'Add New Member' }}</h4>
+    <p class="text-muted mb-0 small">
+      {{ isEdit ? 'Update member details' : 'Register a new library member' }}
+    </p>
+  </div>
+</div>
+
+<div *ngIf="loadingMember()" class="loading-overlay">
+  <div class="spinner-border text-primary"></div>
+</div>
+
+<div *ngIf="!loadingMember()" class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="form-card">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+
+          <div class="col-12">
+            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="name"
+                   placeholder="e.g. Alice Johnson"
+                   [class.is-invalid]="isInvalid('name')">
+            <div *ngIf="isInvalid('name')" class="invalid-feedback">{{ getError('name') }}</div>
+          </div>
+
+          <div class="col-md-8">
+            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" formControlName="email"
+                   placeholder="e.g. alice@example.com"
+                   [class.is-invalid]="isInvalid('email')">
+            <div *ngIf="isInvalid('email')" class="invalid-feedback">{{ getError('email') }}</div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Phone</label>
+            <input type="tel" class="form-control" formControlName="phone"
+                   placeholder="e.g. 9876543210">
+          </div>
+
+          <div *ngIf="isEdit" class="col-md-4">
+            <label class="form-label">Status</label>
+            <select class="form-select" formControlName="status">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex gap-2 justify-content-end">
+          <a routerLink="/members" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            <span *ngIf="submitting()" class="spinner-border spinner-border-sm me-2"></span>
+            {{ isEdit ? 'Update Member' : 'Create Member' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

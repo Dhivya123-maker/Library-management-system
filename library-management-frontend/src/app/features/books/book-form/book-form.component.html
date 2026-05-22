@@ -1,0 +1,91 @@
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a routerLink="/books" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <div>
+    <h4 class="mb-0 fw-bold">{{ isEdit ? 'Edit Book' : 'Add New Book' }}</h4>
+    <p class="text-muted mb-0 small">
+      {{ isEdit ? 'Update book details' : 'Register a new book in the library' }}
+    </p>
+  </div>
+</div>
+
+<div *ngIf="loadingBook()" class="loading-overlay">
+  <div class="spinner-border text-primary"></div>
+</div>
+
+<div *ngIf="!loadingBook()" class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="form-card">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label">Title <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="title"
+                   placeholder="e.g. Clean Code"
+                   [class.is-invalid]="isInvalid('title')">
+            <div *ngIf="isInvalid('title')" class="invalid-feedback">{{ getError('title') }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Author <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="author"
+                   placeholder="e.g. Robert C. Martin"
+                   [class.is-invalid]="isInvalid('author')">
+            <div *ngIf="isInvalid('author')" class="invalid-feedback">{{ getError('author') }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">ISBN <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="isbn"
+                   placeholder="e.g. 9780132350884"
+                   [class.is-invalid]="isInvalid('isbn')">
+            <div *ngIf="isInvalid('isbn')" class="invalid-feedback">{{ getError('isbn') }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <input type="text" class="form-control" formControlName="category"
+                   placeholder="e.g. Software Engineering">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Total Copies <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" formControlName="totalCopies"
+                   min="0" placeholder="0"
+                   [class.is-invalid]="isInvalid('totalCopies')">
+            <div *ngIf="isInvalid('totalCopies')" class="invalid-feedback">{{ getError('totalCopies') }}</div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Available Copies</label>
+            <input type="number" class="form-control" formControlName="availableCopies"
+                   min="0" placeholder="Leave blank to match total"
+                   [class.is-invalid]="isInvalid('availableCopies')">
+            <div *ngIf="isInvalid('availableCopies')" class="invalid-feedback">{{ getError('availableCopies') }}</div>
+            <div class="form-text">Leave blank to equal total copies</div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Shelf Location</label>
+            <input type="text" class="form-control" formControlName="shelfLocation"
+                   placeholder="e.g. A1-01">
+          </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex gap-2 justify-content-end">
+          <a routerLink="/books" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            <span *ngIf="submitting()" class="spinner-border spinner-border-sm me-2"></span>
+            {{ isEdit ? 'Update Book' : 'Create Book' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

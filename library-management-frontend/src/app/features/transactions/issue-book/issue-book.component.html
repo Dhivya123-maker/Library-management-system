@@ -1,0 +1,154 @@
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a routerLink="/transactions" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <div>
+    <h4 class="mb-0 fw-bold">Issue Book</h4>
+    <p class="text-muted mb-0 small">Assign a book to a library member</p>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <!-- Success Banner -->
+    <div *ngIf="issuedTransaction()" class="alert alert-success d-flex align-items-start gap-3 mb-4">
+      <i class="bi bi-check-circle-fill fs-4 mt-1"></i>
+      <div class="flex-fill">
+        <h6 class="mb-1">Book issued successfully!</h6>
+        <p class="mb-1 small">
+          <strong>{{ issuedTransaction()!.bookTitle }}</strong>
+          issued to <strong>{{ issuedTransaction()!.memberName }}</strong>
+        </p>
+        <p class="mb-0 small text-muted">
+          Due date: <strong>{{ issuedTransaction()!.dueDate | date:'dd MMM yyyy' }}</strong>
+          &nbsp;·&nbsp; Transaction #{{ issuedTransaction()!.id }}
+        </p>
+      </div>
+      <button class="btn btn-sm btn-outline-success" (click)="reset()">Issue Another</button>
+    </div>
+
+    <div class="form-card">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <!-- Book Selection -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            <i class="bi bi-journal-bookmark me-1"></i>Select Book
+            <span class="text-danger">*</span>
+          </label>
+
+          <div class="search-bar mb-2">
+            <i class="bi bi-search"></i>
+            <input type="text" class="form-control"
+                   placeholder="Search by title, author, or ISBN..."
+                   [(ngModel)]="bookSearch"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="onBookSearch($event)">
+          </div>
+
+          <!-- Book Results Dropdown -->
+          <div *ngIf="bookSearchResults().length > 0 && !selectedBook()" class="search-dropdown">
+            <div *ngFor="let book of bookSearchResults()"
+                 class="search-dropdown-item"
+                 [class.disabled-item]="book.availableCopies === 0"
+                 (click)="selectBook(book)">
+              <div class="flex-fill">
+                <div class="fw-semibold small">{{ book.title }}</div>
+                <div class="text-muted" style="font-size:0.75rem">{{ book.author }} · {{ book.isbn }}</div>
+              </div>
+              <span class="badge ms-2"
+                    [class.bg-success]="book.availableCopies > 0"
+                    [class.bg-danger]="book.availableCopies === 0">
+                {{ book.availableCopies }} avail.
+              </span>
+            </div>
+          </div>
+
+          <!-- Selected Book -->
+          <div *ngIf="selectedBook()" class="selected-card selected-book">
+            <div class="flex-fill">
+              <div class="fw-semibold">{{ selectedBook()!.title }}</div>
+              <div class="text-muted small">{{ selectedBook()!.author }} · {{ selectedBook()!.isbn }}</div>
+              <div class="mt-1">
+                <span class="badge bg-success">{{ selectedBook()!.availableCopies }} available</span>
+                <span *ngIf="selectedBook()!.category" class="badge bg-light text-dark ms-1">
+                  {{ selectedBook()!.category }}
+                </span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary ms-2" (click)="clearBook()">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+
+          <div *ngIf="form.get('bookId')?.invalid && form.get('bookId')?.touched"
+               class="text-danger small mt-1">
+            Please select a book
+          </div>
+        </div>
+
+        <!-- Member Selection -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            <i class="bi bi-person me-1"></i>Select Member
+            <span class="text-danger">*</span>
+          </label>
+
+          <div class="search-bar mb-2">
+            <i class="bi bi-search"></i>
+            <input type="text" class="form-control"
+                   placeholder="Search by name or email..."
+                   [(ngModel)]="memberSearch"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="onMemberSearch($event)">
+          </div>
+
+          <!-- Member Results Dropdown -->
+          <div *ngIf="memberSearchResults().length > 0 && !selectedMember()" class="search-dropdown">
+            <div *ngFor="let member of memberSearchResults()"
+                 class="search-dropdown-item"
+                 [class.disabled-item]="member.status === 'INACTIVE'"
+                 (click)="selectMember(member)">
+              <div class="flex-fill">
+                <div class="fw-semibold small">{{ member.name }}</div>
+                <div class="text-muted" style="font-size:0.75rem">{{ member.email }}</div>
+              </div>
+              <span class="badge-status ms-2" [ngClass]="member.status">{{ member.status }}</span>
+            </div>
+          </div>
+
+          <!-- Selected Member -->
+          <div *ngIf="selectedMember()" class="selected-card selected-member">
+            <div class="flex-fill">
+              <div class="fw-semibold">{{ selectedMember()!.name }}</div>
+              <div class="text-muted small">{{ selectedMember()!.email }}</div>
+              <span class="badge-status mt-1 d-inline-block" [ngClass]="selectedMember()!.status">
+                {{ selectedMember()!.status }}
+              </span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary ms-2" (click)="clearMember()">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+
+          <div *ngIf="form.get('memberId')?.invalid && form.get('memberId')?.touched"
+               class="text-danger small mt-1">
+            Please select a member
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex gap-2 justify-content-end">
+          <a routerLink="/transactions" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            <span *ngIf="submitting()" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="bi bi-box-arrow-in-right me-1"></i>Issue Book
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

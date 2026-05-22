@@ -1,0 +1,139 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">Books</h4>
+    <p class="text-muted mb-0 small">Manage your book catalogue</p>
+  </div>
+  <a routerLink="/books/new" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Add Book
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="filter-card mb-3">
+  <div class="row g-2">
+    <div class="col-md-5">
+      <div class="search-bar">
+        <i class="bi bi-search"></i>
+        <input type="text" class="form-control form-control-sm"
+               placeholder="Search by title, author, ISBN, category..."
+               [(ngModel)]="searchQuery"
+               (keyup.enter)="search()">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <input type="text" class="form-control form-control-sm"
+             placeholder="Filter by category"
+             [(ngModel)]="categoryFilter"
+             (keyup.enter)="search()">
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary btn-sm w-100" (click)="search()">
+        <i class="bi bi-funnel me-1"></i>Filter
+      </button>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-outline-secondary btn-sm w-100" (click)="clearFilters()">
+        <i class="bi bi-x-lg me-1"></i>Clear
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div *ngIf="loading()" class="loading-overlay">
+  <div class="spinner-border text-primary"></div>
+</div>
+
+<!-- Table -->
+<ng-container *ngIf="!loading()">
+  <div class="table-wrapper">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Title / Author</th>
+          <th>ISBN</th>
+          <th>Category</th>
+          <th>Total</th>
+          <th>Available</th>
+          <th>Shelf</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let book of page()?.content ?? []; let i = index">
+          <td class="text-muted small">{{ (currentPage() * 10) + i + 1 }}</td>
+          <td>
+            <div class="fw-semibold">{{ book.title }}</div>
+            <div class="text-muted small">{{ book.author }}</div>
+          </td>
+          <td class="font-monospace small">{{ book.isbn }}</td>
+          <td>
+            <span *ngIf="book.category" class="badge bg-light text-dark">{{ book.category }}</span>
+          </td>
+          <td>{{ book.totalCopies }}</td>
+          <td>
+            <span class="badge"
+                  [class.bg-success]="book.availableCopies > 0"
+                  [class.bg-danger]="book.availableCopies === 0">
+              {{ book.availableCopies }}
+            </span>
+          </td>
+          <td class="text-muted small">{{ book.shelfLocation ?? '—' }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a [routerLink]="['/books', book.id, 'edit']" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <button class="btn btn-outline-danger btn-sm" (click)="confirmDelete(book)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="(page()?.content ?? []).length === 0">
+          <td colspan="8" class="text-center text-muted py-4">
+            <i class="bi bi-journal-x fs-3 d-block mb-2"></i>
+            No books found.
+            <a routerLink="/books/new" class="ms-1">Add one?</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <nav *ngIf="(page()?.totalPages ?? 0) > 1" class="mt-3">
+    <ul class="pagination pagination-sm justify-content-end mb-0">
+      <li class="page-item" [class.disabled]="page()?.first">
+        <button class="page-link" (click)="goToPage(currentPage() - 1)">Previous</button>
+      </li>
+      <li *ngFor="let p of pageNumbers()" class="page-item" [class.active]="p === currentPage()">
+        <button class="page-link" (click)="goToPage(p)">{{ p + 1 }}</button>
+      </li>
+      <li class="page-item" [class.disabled]="page()?.last">
+        <button class="page-link" (click)="goToPage(currentPage() + 1)">Next</button>
+      </li>
+    </ul>
+  </nav>
+</ng-container>
+
+<!-- Delete Modal -->
+<div *ngIf="bookToDelete()" class="modal show d-block modal-backdrop-custom">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Delete Book</h5>
+        <button type="button" class="btn-close" (click)="bookToDelete.set(null)"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong>{{ bookToDelete()!.title }}</strong>?
+        This action cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" (click)="bookToDelete.set(null)">Cancel</button>
+        <button class="btn btn-danger btn-sm" (click)="deleteBook()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
